@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172554">
+  <title>Photo Frame Maker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Photo Frame Maker">
+      <span class="brand-mark">A1</span>
+      <span>12A1 <b>THPT Vĩnh Xuân</b></span>
+    </a>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <p class="eyebrow">PHOTO FRAME STUDIO</p>
+      <h1>Ghép ảnh bạn<br><span>vào khung Tết.</span></h1>
+      <p class="intro-copy">Tải ảnh lên, căn chỉnh vừa ý và xuất thành phẩm chất lượng cao. Ảnh được xử lý ngay trên thiết bị của bạn.</p>
+      <div class="privacy-note"><span class="privacy-icon">✓</span> Riêng tư — ảnh không được tải lên máy chủ</div>
+    </section>
+
+    <section class="editor-card" aria-label="Trình chỉnh sửa ảnh">
+      <div class="editor-heading">
+        <div>
+          <h2>Khung ảnh Tết</h2>
+        </div>
+        <span class="step-pill">01 / EDIT</span>
+      </div>
+
+      <div class="workspace">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="editorCanvas" width="1080" height="1080" aria-label="Ảnh xem trước"></canvas>
+          <div class="empty-state" id="emptyState">
+            <div class="upload-symbol">↑</div>
+            <strong>Bắt đầu với ảnh của bạn</strong>
+            <span>Chọn ảnh từ thiết bị để xem trước</span>
+            <label class="primary-button upload-inline" for="photoInput">＋ Tải ảnh lên</label>
+          </div>
+        </div>
+        <p class="canvas-hint">Mẹo: Kéo trực tiếp trên ảnh để thay đổi vị trí.</p>
+      </div>
+
+      <input id="photoInput" type="file" accept="image/*" hidden>
+
+      <div class="controls">
+        <div class="control-topline">
+          <label for="zoom">Phóng to / thu nhỏ</label>
+          <output id="zoomValue">100%</output>
+        </div>
+        <input id="zoom" type="range" min="50" max="250" value="100" step="1" disabled>
+        <div class="control-actions">
+          <button class="secondary-button" id="rotateLeft" disabled>↶ Xoay trái</button>
+          <button class="secondary-button" id="rotateRight" disabled>↷ Xoay phải</button>
+          <button class="text-button" id="reset" disabled>Đặt lại</button>
+		  <button class="secondary-button" id="reloadPhoto" type="button">Đổi ảnh khác</button>
+        </div>
+        <div class="download-row">
+          <button class="download-button" id="download" disabled>↓ Tải ảnh</button>
+          <span class="format-note">PNG · Chất lượng cao</span>
+        </div>
+        <p class="status" id="status" role="status">Hãy tải ảnh lên để bắt đầu.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Le Tan Loc. All rights reserved.</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

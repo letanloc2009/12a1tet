@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #172554;
+  --blue: #3157c8;
+  --ink: #172033;
+  --muted: #788198;
+  --line: #e7eaf1;
+  --paper: #f5f7fb;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Be Vietnam Pro", Arial, sans-serif;
+}
+.site-header {
+  min-height: 76px;
+  padding: 0 clamp(20px, 6vw, 90px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 11px; color: var(--navy); text-decoration: none; font-size: 13px; letter-spacing: 1.2px; font-weight: 700; }
+.brand b { color: var(--blue); }
+.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: white; background: var(--navy); font-size: 11px; letter-spacing: 0; }
+.header-note { color: var(--muted); font-size: 12px; }
+.layout {
+  width: min(1120px, calc(100% - 40px));
+  margin: 24px auto 24px;
+  display: grid;
+  grid-template-columns: .82fr 1.18fr;
+  align-items: center;
+  gap: clamp(35px, 7vw, 90px);
+}
+.eyebrow { margin: 0 0 12px; color: var(--blue); font-size: 10px; letter-spacing: 2px; font-weight: 800; }
+.intro h1 { margin: 0; color: var(--navy); font-size: clamp(38px, 5vw, 58px); line-height: 1.13; letter-spacing: -2.5px; }
+.intro h1 span { color: var(--blue); }
+.intro-copy { max-width: 390px; margin: 22px 0; color: #667087; font-size: 14px; line-height: 1.9; }
+.privacy-note { display: flex; align-items: center; gap: 9px; color: #667087; font-size: 11px; }
+.privacy-icon { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #16835d; background: #e3f5ed; font-weight: 800; }
+.editor-card { padding: 27px; background: white; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 18px 55px rgba(30, 48, 90, .07); }
+.editor-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.editor-heading .eyebrow { margin-bottom: 5px; font-size: 9px; }
+.editor-heading h2 { margin: 0; color: var(--navy); font-size: 19px; }
+.step-pill { padding: 7px 10px; border-radius: 20px; color: var(--blue); background: #eff3ff; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
+.workspace { padding: 14px; border-radius: 15px; background: #f4f6fa; }
+.canvas-wrap { position: relative; width: min(100%, 430px); margin: auto; overflow: hidden; aspect-ratio: 1; border-radius: 8px; background-color: #fff; background-image: linear-gradient(45deg,#edf0f5 25%,transparent 25%),linear-gradient(-45deg,#edf0f5 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#edf0f5 75%),linear-gradient(-45deg,transparent 75%,#edf0f5 75%); background-size: 20px 20px; background-position: 0 0,0 10px,10px -10px,-10px 0px; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.empty-state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; text-align: center; pointer-events: none; }
+.empty-state.hidden { display: none; }
+.upload-symbol { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; color: var(--blue); background: #eaf0ff; font-size: 28px; font-weight: 400; }
+.empty-state strong { color: var(--navy); font-size: 13px; }
+.empty-state span { color: var(--muted); font-size: 10px; }
+.upload-inline { pointer-events: auto; margin-top: 8px; }
+.canvas-hint { margin: 11px 0 0; color: #8992a5; text-align: center; font-size: 10px; }
+.controls { padding: 22px 2px 0; }
+.control-topline { display: flex; justify-content: space-between; color: #4a5368; font-size: 11px; font-weight: 600; }
+output { color: var(--blue); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; margin: 15px 0 17px; accent-color: var(--blue); cursor: pointer; }
+button, .primary-button { border: 0; font: inherit; cursor: pointer; transition: .18s ease; }
+button:disabled, input:disabled { cursor: not-allowed; opacity: .45; }
+.control-actions { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.secondary-button { padding: 10px 13px; border: 1px solid var(--line); border-radius: 9px; color: #4b5670; background: white; font-size: 10px; font-weight: 600; }
+.secondary-button:hover:not(:disabled) { border-color: #b9c7f4; color: var(--blue); }
+.text-button { margin-left: auto; padding: 9px 4px; color: var(--blue); background: transparent; font-size: 10px; font-weight: 700; }
+.download-row { display: flex; align-items: center; gap: 13px; margin-top: 22px; }
+.download-button, .primary-button { display: inline-flex; align-items: center; justify-content: center; padding: 13px 18px; border-radius: 10px; color: white; background: var(--navy); font-size: 11px; font-weight: 700; }
+.download-button { flex: 1; }
+.download-button:hover:not(:disabled), .primary-button:hover { background: var(--blue); transform: translateY(-1px); }
+.format-note { color: #9299a9; font-size: 9px; white-space: nowrap; }
+.status { min-height: 14px; margin: 12px 0 0; color: #9299a9; font-size: 9px; text-align: center; }
+footer { display: flex; justify-content: space-between; padding: 20px clamp(20px, 6vw, 90px); border-top: 1px solid var(--line); color: #9299a9; background: white; font-size: 9px; letter-spacing: .7px; }
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; width: min(560px, calc(100% - 30px)); margin: 42px auto 50px; gap: 30px; }
+  .intro h1 { font-size: 42px; }
+  .intro-copy { margin: 14px 0; }
+  .editor-card { padding: 18px; }
+}
+@media (max-width: 430px) {
+  .header-note { display: none; }
+  .layout { margin-top: 30px; }
+  .intro h1 { font-size: 36px; }
+  .download-row { align-items: stretch; flex-direction: column; gap: 8px; }
+  .format-note { text-align: center; }
+  .secondary-button { flex: 1; padding-inline: 8px; }
+}
