@@ -1,12 +1,12 @@
-const canvas = document.getElementById('editorCanvas');
-const ctx = canvas.getContext('2d');
-const photoInput = document.getElementById('photoInput');
-const emptyState = document.getElementById('emptyState');
-const zoomInput = document.getElementById('zoom');
-const zoomValue = document.getElementById('zoomValue');
-const downloadButton = document.getElementById('download');
-const statusText = document.getElementById('status');
-const reloadPhotoButton = document.getElementById('reloadPhoto');
+const canvas = document.getElementById("editorCanvas");
+const ctx = canvas.getContext("2d");
+const photoInput = document.getElementById("photoInput");
+const emptyState = document.getElementById("emptyState");
+const zoomInput = document.getElementById("zoom");
+const zoomValue = document.getElementById("zoomValue");
+const downloadButton = document.getElementById("download");
+const statusText = document.getElementById("status");
+const reloadPhotoButton = document.getElementById("reloadPhoto");
 
 // Hai lop khung do nguoi dung cung cap, cung kich thuoc 1920 x 1920.
 const SIZE = 1920;
@@ -23,19 +23,22 @@ let offsetX = 0;
 let offsetY = 0;
 let drag = null;
 
-// function loadImage(src) {
-  // return new Promise((resolve, reject) => {
-    // const img = new Image();
-    // img.onload = () => resolve(img);
-    // img.onerror = reject;
-    // img.src = src;
-  // });
-// }
+let previewPhoto = null;
+let rafId = null;
+
+function scheduleDraw() {
+  if (rafId !== null) return;
+  rafId = requestAnimationFrame(() => {
+    rafId = null;
+    draw();
+  });
+}
+
 function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    if (window.location.protocol !== 'file:') {
-      img.crossOrigin = 'anonymous';
+    if (window.location.protocol !== "file:") {
+      img.crossOrigin = "anonymous";
     }
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`Không tải được ảnh: ${src}`));
@@ -44,35 +47,47 @@ function loadImage(src) {
 }
 
 Promise.all([
-  loadImage('assets/background.webp'),
-  loadImage('assets/overlay.webp')
-]).then(([back, front]) => {
-  background = back;
-  overlay = front;
-  draw();
-}).catch((err) => {
-  console.error(err);
-  statusText.textContent = 'Không tải được hai lớp khung trong thư mục assets.';
-});
-
+  loadImage("assets/background.webp"),
+  loadImage("assets/overlay.webp"),
+])
+  .then(([back, front]) => {
+    background = back;
+    overlay = front;
+    draw();
+  })
+  .catch((err) => {
+    console.error(err);
+    statusText.textContent =
+      "Không tải được hai lớp khung trong thư mục assets.";
+  });
 
 function draw() {
   ctx.clearRect(0, 0, SIZE, SIZE);
   if (background) ctx.drawImage(background, 0, 0, SIZE, SIZE);
 
   // Anh nguoi dung chi hien thi ben trong vung tron.
+  
   if (photo) {
+    const srcImg = drag && previewPhoto ? previewPhoto : photo;
     ctx.save();
     ctx.beginPath();
     ctx.arc(CIRCLE.x, CIRCLE.y, CIRCLE.radius, 0, Math.PI * 2);
     ctx.clip();
 
-    const baseScale = Math.max((CIRCLE.radius * 2) / photo.width, (CIRCLE.radius * 2) / photo.height);
+    const baseScale = Math.max(
+      (CIRCLE.radius * 2) / srcImg.width,
+      (CIRCLE.radius * 2) / srcImg.height,
+    );
     const scale = baseScale * zoom;
     ctx.translate(CIRCLE.x + offsetX, CIRCLE.y + offsetY);
-    ctx.rotate(rotation * Math.PI / 180);
-    ctx.drawImage(photo, -photo.width * scale / 2, -photo.height * scale / 2,
-      photo.width * scale, photo.height * scale);
+    ctx.rotate((rotation * Math.PI) / 180);
+    ctx.drawImage(
+      srcImg,
+      (-srcImg.width * scale) / 2,
+      (-srcImg.height * scale) / 2,
+      srcImg.width * scale,
+      srcImg.height * scale,
+    );
     ctx.restore();
   }
 
@@ -82,41 +97,62 @@ function draw() {
 
 function setEditorEnabled(enabled) {
   zoomInput.disabled = !enabled;
-  document.getElementById('rotateLeft').disabled = !enabled;
-  document.getElementById('rotateRight').disabled = !enabled;
-  document.getElementById('reset').disabled = !enabled;
+  document.getElementById("rotateLeft").disabled = !enabled;
+  document.getElementById("rotateRight").disabled = !enabled;
+  document.getElementById("reset").disabled = !enabled;
   downloadButton.disabled = !enabled;
   if (reloadPhotoButton) reloadPhotoButton.disabled = !enabled;
 }
 
-reloadPhotoButton?.addEventListener('click', () => {
-  photoInput.value = '';
+reloadPhotoButton?.addEventListener("click", () => {
+  photoInput.value = "";
   photoInput.click();
 });
 
-photoInput.addEventListener('change', (event) => {
+photoInput.addEventListener("change", (event) => {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
-  if (!file.type.startsWith('image/')) {
-    statusText.textContent = 'Vui lòng chọn một tệp hình ảnh hợp lệ.';
+  if (!file.type.startsWith("image/")) {
+    statusText.textContent = "Vui lòng chọn một tệp hình ảnh hợp lệ.";
     return;
   }
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
     photo = img;
-	zoom = 1; rotation = 0; offsetX = 0; offsetY = 0;
-	drag = null;
-	zoomInput.value = 100;
-	zoomValue.textContent = '100%';
-	emptyState.classList.add('hidden');
-	setEditorEnabled(true);
-	statusText.textContent = 'Đã tải ảnh mới. Kéo ảnh để căn chỉnh trong hình tròn.';
-	draw();
-	URL.revokeObjectURL(url);
+    if (previewPhoto && typeof previewPhoto.close === "function")
+      previewPhoto.close();
+    previewPhoto = null;
+    if (typeof createImageBitmap === "function") {
+      const maxSide = Math.max(img.width, img.height);
+      const ratio = maxSide > 2048 ? 2048 / maxSide : 1;
+      createImageBitmap(img, {
+        resizeWidth: Math.max(1, Math.round(img.width * ratio)),
+        resizeHeight: Math.max(1, Math.round(img.height * ratio)),
+        resizeQuality: "medium",
+      })
+        .then((bmp) => {
+          previewPhoto = bmp;
+        })
+        .catch(() => {});
+    }
+
+    zoom = 1;
+    rotation = 0;
+    offsetX = 0;
+    offsetY = 0;
+    drag = null;
+    zoomInput.value = 100;
+    zoomValue.textContent = "100%";
+    emptyState.classList.add("hidden");
+    setEditorEnabled(true);
+    statusText.textContent =
+      "Đã tải ảnh mới. Kéo ảnh để căn chỉnh trong hình tròn.";
+    draw();
+    URL.revokeObjectURL(url);
   };
   img.onerror = () => {
-    statusText.textContent = 'Không thể đọc ảnh này. Hãy thử một tệp khác.';
+    statusText.textContent = "Không thể đọc ảnh này. Hãy thử một tệp khác.";
     URL.revokeObjectURL(url);
   };
   img.src = url;
@@ -125,61 +161,72 @@ photoInput.addEventListener('change', (event) => {
 function clearPhoto() {
   photo = null;
   drag = null;
-  zoom = 1; rotation = 0; offsetX = 0; offsetY = 0;
-  photoInput.value = '';
+  zoom = 1;
+  rotation = 0;
+  offsetX = 0;
+  offsetY = 0;
+  photoInput.value = "";
   zoomInput.value = 100;
-  zoomValue.textContent = '100%';
-  emptyState.classList.remove('hidden');
+  zoomValue.textContent = "100%";
+  emptyState.classList.remove("hidden");
   setEditorEnabled(false);
-  statusText.textContent = 'Đã xóa ảnh. Hãy chọn ảnh mới.';
+  statusText.textContent = "Đã xóa ảnh. Hãy chọn ảnh mới.";
   draw();
 }
 
-zoomInput.addEventListener('input', () => {
+zoomInput.addEventListener("input", () => {
   zoom = Number(zoomInput.value) / 100;
   zoomValue.textContent = `${zoomInput.value}%`;
+  scheduleDraw();
+});
+document.getElementById("rotateLeft").addEventListener("click", () => {
+  rotation -= 90;
   draw();
 });
-document.getElementById('rotateLeft').addEventListener('click', () => { rotation -= 90; draw(); });
-document.getElementById('rotateRight').addEventListener('click', () => { rotation += 90; draw(); });
-document.getElementById('reset').addEventListener('click', () => {
-  zoom = 1; rotation = 0; offsetX = 0; offsetY = 0;
-  zoomInput.value = 100; zoomValue.textContent = '100%'; draw();
+document.getElementById("rotateRight").addEventListener("click", () => {
+  rotation += 90;
+  draw();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  zoom = 1;
+  rotation = 0;
+  offsetX = 0;
+  offsetY = 0;
+  zoomInput.value = 100;
+  zoomValue.textContent = "100%";
+  draw();
 });
 
-canvas.addEventListener('pointerdown', (event) => {
+canvas.addEventListener("pointerdown", (event) => {
   if (!photo) return;
   canvas.setPointerCapture(event.pointerId);
   const rect = canvas.getBoundingClientRect();
-  drag = { x: event.clientX, y: event.clientY, ox: offsetX, oy: offsetY,
-    sx: SIZE / rect.width, sy: SIZE / rect.height };
+  drag = {
+    x: event.clientX,
+    y: event.clientY,
+    ox: offsetX,
+    oy: offsetY,
+    sx: SIZE / rect.width,
+    sy: SIZE / rect.height,
+  };
 });
-canvas.addEventListener('pointermove', (event) => {
+canvas.addEventListener("pointermove", (event) => {
   if (!drag) return;
   offsetX = drag.ox + (event.clientX - drag.x) * drag.sx;
   offsetY = drag.oy + (event.clientY - drag.y) * drag.sy;
-  draw();
+  scheduleDraw();
 });
-canvas.addEventListener('pointerup', () => { drag = null; });
-canvas.addEventListener('pointercancel', () => { drag = null; });
-
-// downloadButton.addEventListener('click', () => {
-  // if (!photo) return;
-  // canvas.toBlob((blob) => {
-    // if (!blob) { statusText.textContent = 'Không thể xuất ảnh. Hãy thử lại.'; return; }
-    // const url = URL.createObjectURL(blob);
-    // const link = document.createElement('a');
-    // link.href = url; link.download = 'anh-tet-2027.png';
-    // document.body.appendChild(link); link.click(); link.remove();
-    // URL.revokeObjectURL(url);
-    // statusText.textContent = 'Đã tạo ảnh PNG. Kiểm tra thư mục tải xuống.';
-  // }, 'image/png');
-// });
-downloadButton.addEventListener('click', () => {
+canvas.addEventListener("pointerup", () => {
+  drag = null;
+});
+canvas.addEventListener("pointercancel", () => {
+  drag = null;
+});
+downloadButton.addEventListener("click", () => {
   if (!photo) return;
 
   downloadButton.disabled = true;
-  statusText.textContent = 'Đang xuất ảnh PNG...';
+  statusText.textContent = "Đang xuất ảnh PNG...";
 
   try {
     canvas.toBlob((blob) => {
@@ -188,38 +235,43 @@ downloadButton.addEventListener('click', () => {
       if (!blob) {
         // Fallback: thử dataURL nếu toBlob thất bại do bộ nhớ/định dạng
         try {
-          const dataUrl = canvas.toDataURL('image/png');
-          const link = document.createElement('a');
+          const prevDrag = drag;
+          drag = null;
+          draw();
+          const dataUrl = canvas.toDataURL("image/png");
+          const link = document.createElement("a");
           link.href = dataUrl;
-          link.download = 'anh-tet-2027.png';
+          link.download = "anh-tet-2027.png";
           document.body.appendChild(link);
           link.click();
           link.remove();
-          statusText.textContent = 'Đã xuất ảnh qua dự phòng. Kiểm tra thư mục tải xuống.';
+          statusText.textContent =
+            "Đã xuất ảnh qua dự phòng. Kiểm tra thư mục tải xuống.";
         } catch (fallbackErr) {
           console.error(fallbackErr);
-          statusText.textContent = 'Không thể xuất ảnh (có thể do CORS hoặc thiếu RAM).';
+          statusText.textContent =
+            "Không thể xuất ảnh (có thể do CORS hoặc thiếu RAM).";
         }
         return;
       }
 
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.download = 'anh-tet-2027.png';
-      link.rel = 'noopener';
+      link.download = "anh-tet-2027.png";
+      link.rel = "noopener";
       document.body.appendChild(link);
       link.click();
       link.remove();
 
       // Trì hoãn revoke để trình duyệt kịp bắt đầu tải
       setTimeout(() => URL.revokeObjectURL(url), 15000);
-      statusText.textContent = 'Đã tạo ảnh PNG. Kiểm tra thư mục tải xuống.';
-    }, 'image/png');
+      statusText.textContent = "Đã tạo ảnh PNG. Kiểm tra thư mục tải xuống.";
+    }, "image/png");
   } catch (err) {
     downloadButton.disabled = false;
     console.error(err);
-    statusText.textContent = 'Lỗi bảo mật/CORS khi xuất ảnh từ Canvas.';
+    statusText.textContent = "Lỗi bảo mật/CORS khi xuất ảnh từ Canvas.";
   }
 });
 
