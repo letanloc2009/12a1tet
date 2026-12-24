@@ -91,3 +91,5 @@ footer { display: flex; justify-content: space-between; padding: 20px clamp(20px
   .format-note { text-align: center; }
   .secondary-button { flex: 1; padding-inline: 8px; }
 }
+.version { opacity: .7; white-space: nowrap; }
+footer { gap: 12px; align-items: center; }
